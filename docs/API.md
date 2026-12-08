@@ -38,7 +38,8 @@ SELECT prompt_drex(content, 'Does this image contain a receipt?', model := 'drex
 FROM read_blob('receipt.png');
 ```
 
-The default model is `drex-v2.0`. `model :=` selects another model exposed by the API.
+The default model is `drex-v2.0`, a retired id that Drex answers with `drex-max-v1.2`.
+`model :=` selects another model exposed by the API, such as `drex-latest`.
 The extension validates model names using `GET /v1/models`, caching the list per database
 and endpoint. NULL inputs return NULL without a decision request.
 
@@ -54,7 +55,7 @@ SELECT drex_decide(
 );
 ```
 
-An optional `model := 'drex-v2.0'` selects the model. NULL state or questions return NULL.
+An optional `model := 'drex-latest'` selects the model. NULL state or questions return NULL.
 
 ## Credentials
 

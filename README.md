@@ -130,7 +130,8 @@ without sending the same rows again.
 ## Examples
 
 These examples use the `tickets` table from the getting-started query. The default model
-is `drex-v2.0`; select another available model with `model :=`.
+is `drex-v2.0`, a retired id that Drex answers with `drex-max-v1.2`; select another
+available model, such as `drex-latest`, with `model :=`.
 
 ### Classify a row
 
@@ -184,7 +185,8 @@ SELECT prompt_drex(
 ) AS refund_probability;
 ```
 
-For an image, use an image-capable model such as `drex-max` and supply your own file:
+For an image, use an image-capable model such as `drex-max` (a retired id that Drex answers
+with `drex-max-v1.2`) and supply your own file:
 
 ```sql
 SELECT prompt_drex(content, 'Does this image contain a receipt?', model := 'drex-max')
