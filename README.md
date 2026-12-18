@@ -185,15 +185,17 @@ SELECT prompt_drex(
 ) AS refund_probability;
 ```
 
-For an image, use an image-capable model such as `drex-max` (a retired id that Drex answers
-with `drex-max-v1.2`) and supply your own file:
+For an image, use an image-capable model such as `drex-latest` (which points to
+`drex-max-v2`) or `drex-max-v2`, and supply your own file:
 
 ```sql
-SELECT prompt_drex(content, 'Does this image contain a receipt?', model := 'drex-max')
+SELECT prompt_drex(content, 'Does this image contain a receipt?', model := 'drex-latest')
 FROM read_blob('receipt.png');
 ```
 
-PNG, JPEG, and WebP inputs are supported. See [inputs and models](docs/API.md#inputs-and-models).
+`drex-max` and `drex-max-v1.1` are retired ids that Drex answers with `drex-max-v1.2`;
+they still read images. PNG, JPEG, and WebP inputs are supported. See
+[inputs and models](docs/API.md#inputs-and-models).
 
 ## Requests, privacy, and cost
 

@@ -37,7 +37,7 @@ drex-v1.5	drex-v1.5	0
 statement error
 SELECT prompt_drex(red, 'What colour is Image 1?', choice := ['red', 'blue'], model := 'drex-latest') FROM png;
 ----
-<REGEX>:.*prompt_drex: drex-latest does not read images; use an image model such as drex-max.*
+<REGEX>:.*prompt_drex: drex-latest does not read images; use a Drex Max model such as drex-max-v2.*
 
 # --- names it does not list ------------------------------------------------------------------------------------------
 

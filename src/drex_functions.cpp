@@ -22,9 +22,13 @@ static constexpr idx_t MIN_LABELS = 2;
 static constexpr idx_t MAX_LABELS = 255;
 
 //! The versions that read images. Drex's GET /v1/models has no image field, so the extension keeps the list; a listed
-//! model reads images when it is one of these or its alias_for names one. OpenRouter lists each model's modalities
+//! model reads images when it is one of these or its alias_for names one. Drex serves drex-max-v1.2 and drex-max-v2,
+//! with drex-latest pointing at drex-max-v2 and retired ids (drex-max, drex-max-v1.1, drex-v2.0, ...) at
+//! drex-max-v1.2; drex-max and drex-max-v1.1 stay for a server that still serves them by name. OpenRouter lists each
+//! model's modalities
 static bool IsImageModel(const string &served_by) {
-	return served_by == "drex-max" || served_by == "drex-max-v1.1";
+	return served_by == "drex-max-v2" || served_by == "drex-max-v1.2" || served_by == "drex-max" ||
+	       served_by == "drex-max-v1.1";
 }
 
 //===--------------------------------------------------------------------===//
@@ -781,7 +785,7 @@ static unique_ptr<FunctionData> PromptDrexBind(BindScalarFunctionInput &input) {
 	bool reads_images = FindModel(function, input.GetClientContext(), result->model).reads_images;
 	bool has_images = result->input_kind == DrexInputKind::IMAGE || result->input_kind == DrexInputKind::IMAGES;
 	if (has_images && !reads_images) {
-		throw DrexError(function, "%s does not read images; use an image model such as drex-max", result->model);
+		throw DrexError(function, "%s does not read images; use a Drex Max model such as drex-max-v2", result->model);
 	}
 
 	input.GetBoundFunction().SetReturnType(result->return_type);

@@ -1,0 +1,68 @@
+# name: test/sql/prompt_drex_images_registry.test
+# description: prompt_drex reads images on Drex's current registry, where drex-max-v1.2 and drex-max-v2 serve every id
+# group: [sql]
+
+# The mock's registry-2026-12 scenario lists what Drex's GET /v1/models lists since drex-max-v2: drex-max-v1.2 and
+# drex-max-v2 with alias_for null, drex-latest -> drex-max-v2, and every earlier id (drex-v2.0, drex-max,
+# drex-max-v1.1, ...) -> drex-max-v1.2. Both versions read images, so an image call with any of these ids is sent
+include test/mock/requests.test_template
+
+statement ok
+FROM drex_reset('images_registry');
+
+# A well-formed placeholder key, built from parts so secret scanners don't take it for a real one
+statement ok
+CREATE SECRET drex (TYPE nace, API_KEY 'nace_sk_' || repeat('0', 43),
+    BASE_URL '{DREX_MOCK_URL}/ns/images_registry/registry-2026-12');
+
+statement ok
+CREATE TABLE png AS SELECT
+    (SELECT content FROM read_blob('{DREX_MOCK_URL}/__fixtures/red.png')) AS red,
+    (SELECT content FROM read_blob('{DREX_MOCK_URL}/__fixtures/blue.png')) AS blue;
+
+# drex-latest, which points at drex-max-v2
+query T
+SELECT prompt_drex(red, 'What colour is Image 1?', choice := ['red', 'blue'], model := 'drex-latest').choice FROM png;
+----
+red
+
+# The default model, a retired id served by drex-max-v1.2
+query T
+SELECT prompt_drex(blue, 'What colour is Image 1?', choice := ['red', 'blue']).choice FROM png;
+----
+blue
+
+# The two versions by name
+query T
+SELECT prompt_drex([red], 'What colour is Image 1?', choice := ['red', 'blue'], model := 'drex-max-v2').choice FROM png;
+----
+red
+
+query T
+SELECT prompt_drex([blue], 'What colour is Image 1?', choice := ['red', 'blue'], model := 'drex-max-v1.2').choice
+FROM png;
+----
+blue
+
+# drex-max and drex-max-v1.1 are retired ids that Drex answers with drex-max-v1.2
+query T
+SELECT prompt_drex(red, 'What colour is Image 1?', choice := ['red', 'blue'], model := 'drex-max').choice FROM png;
+----
+red
+
+query T
+SELECT prompt_drex(red, 'What colour is Image 1?', choice := ['red', 'blue'], model := 'drex-max-v1.1').choice
+FROM png;
+----
+red
+
+query TTIT
+SELECT model, served_model, image_count, image_colours FROM drex_requests('images_registry')
+WHERE endpoint = '/v1/systemone' ORDER BY seq;
+----
+drex-latest	drex-max-v2	1	[red]
+drex-v2.0	drex-max-v1.2	1	[blue]
+drex-max-v2	drex-max-v2	1	[red]
+drex-max-v1.2	drex-max-v1.2	1	[blue]
+drex-max	drex-max-v1.2	1	[red]
+drex-max-v1.1	drex-max-v1.2	1	[red]
