@@ -31,10 +31,14 @@ to the selected model's API limits. `multiple_choice` and `box` are unsupported.
 ### Inputs and models
 
 `VARCHAR` is sent as text; `JSON` as structured state. A `BLOB` or `BLOB[]` supplies
-PNG, JPEG, or WebP images to an image-capable model. For example, with your own image:
+PNG, JPEG, or WebP images to an image-capable model: `drex-latest` (which points to
+`drex-max-v2`), `drex-max-v2`, or `drex-max-v1.2`. `drex-max` and `drex-max-v1.1` are
+retired ids that Drex answers with `drex-max-v1.2`, so they read images too. A model reads
+images when `GET /v1/models` lists it as one of these versions or with `alias_for` set to
+one. For example, with your own image:
 
 ```sql
-SELECT prompt_drex(content, 'Does this image contain a receipt?', model := 'drex-max')
+SELECT prompt_drex(content, 'Does this image contain a receipt?', model := 'drex-latest')
 FROM read_blob('receipt.png');
 ```
 

@@ -53,6 +53,11 @@ python3 test/mock/openapi_subset.py ../drex/openapi.json "$(git -C ../drex rev-p
   with issue path `state`, or `""` for a request with images, counted whole as Drex Max counts it; `slow-<ms>`
   answers as `ok`, each `/v1/systemone` request after holding it `<ms>` milliseconds (1 to 60000), so a call's
   requests overlap.
+- **Model registries.** Every scenario but one serves the registry the tests were first written against: `drex-v1.5`,
+  `drex-v2.0`, `drex-max` and `drex-max-v1.1`, with `drex-latest` on `drex-v2.0`. `registry-2026-12` answers as `ok`
+  with Drex's registry since `drex-max-v2`: `drex-max-v1.2` and `drex-max-v2`, both reading images, `drex-latest` on
+  `drex-max-v2`, and every earlier id retired and served by `drex-max-v1.2`. `mock/openapi.json` lists both
+  registries' versions as a response's `model`.
 - **OpenRouter.** With `SET http_proxy` pointing at the mock, a request for `https://openrouter.ai/api/<route>` is
   answered as OpenRouter answers it: `GET /v1/models` lists `nace-ai/` models only with
   `output_modalities=decisions`, and `POST /v1/systemone` takes `sk-or-v1-` keys and `nace-ai/` models, refuses with
