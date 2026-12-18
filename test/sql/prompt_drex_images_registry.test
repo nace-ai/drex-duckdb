@@ -10,8 +10,9 @@ include test/mock/requests.test_template
 statement ok
 FROM drex_reset('images_registry');
 
+# A well-formed placeholder key, built from parts so secret scanners don't take it for a real one
 statement ok
-CREATE SECRET drex (TYPE nace, API_KEY 'nace_sk_mockKeyForDrexContractTests_000000000000000',
+CREATE SECRET drex (TYPE nace, API_KEY 'nace_sk_' || repeat('0', 43),
     BASE_URL '{DREX_MOCK_URL}/ns/images_registry/registry-2026-12');
 
 statement ok
